@@ -114,17 +114,23 @@ export class TodoistClient {
     /**
      * Make a Sync API request to Todoist
      * @param commands - Array of command objects to execute
+     * @param params - Additional sync parameters (resource_types, sync_token, etc.)
      * @returns API response data
      */
-    async sync(commands: Array<SyncCommand>): Promise<any> {
+    async sync(commands: Array<SyncCommand>, params?: Record<string, any>): Promise<any> {
         const url = `${API_SYNC_BASE_URL}/sync`;
 
-        log(`Making SYNC request to: ${url} with commands:`, JSON.stringify(commands, null, 2));
+        const body: any = { commands };
+        if (params) {
+            Object.assign(body, params);
+        }
+
+        log(`Making SYNC request to: ${url} with body:`, JSON.stringify(body, null, 2));
 
         const response = await fetch(url, {
             method: 'POST',
             headers: this.getHeaders(true),
-            body: JSON.stringify({ commands }),
+            body: JSON.stringify(body),
         });
 
         return this.handleResponse(response);

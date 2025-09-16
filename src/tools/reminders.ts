@@ -15,14 +15,23 @@ createHandler(
     'Get all reminders from Todoist with optional filtering',
     {
         task_id: z.string().optional().describe('Filter by specific task ID'),
-        type: z.enum(['relative', 'absolute', 'location']).optional().describe('Filter by reminder type'),
-        include_task_info: z.boolean().optional().default(false)
+        type: z
+            .enum(['relative', 'absolute', 'location'])
+            .optional()
+            .describe('Filter by reminder type'),
+        include_task_info: z
+            .boolean()
+            .optional()
+            .default(false)
             .describe('Include basic task information for each reminder'),
     },
-    async (args) => {
+    async args => {
         try {
-            // Get reminders via Sync API
-            const syncData = await todoistApi.sync([]);
+            // Get reminders via Sync API with proper resource types
+            const syncData = await todoistApi.sync([], {
+                resource_types: ['reminders'],
+                sync_token: '*',
+            });
             let reminders = syncData.reminders || [];
 
             // Apply filters
@@ -40,7 +49,7 @@ createHandler(
 
                 reminders = reminders.map((reminder: any) => ({
                     ...reminder,
-                    task_info: taskMap.get(reminder.item_id) || null
+                    task_info: taskMap.get(reminder.item_id) || null,
                 }));
             }
 
@@ -49,11 +58,13 @@ createHandler(
                 total: reminders.length,
                 filtered_by: {
                     task_id: args.task_id || null,
-                    type: args.type || null
-                }
+                    type: args.type || null,
+                },
             };
         } catch (error) {
-            throw new Error(`Failed to fetch reminders: ${error instanceof Error ? error.message : String(error)}`);
+            throw new Error(
+                `Failed to fetch reminders: ${error instanceof Error ? error.message : String(error)}`
+            );
         }
     }
 );
@@ -65,40 +76,55 @@ createHandler(
     'create_reminders',
     'Create reminders for existing tasks in Todoist',
     {
-        items: z.array(z.object({
-            task_id: z.string().describe('ID of the task to add reminder to'),
-            type: z.enum(['relative', 'absolute', 'location']).describe('Reminder type'),
-            
-            // Relative reminder fields
-            minute_offset: z.number().int().optional()
-                .describe('Minutes before task due time (for relative type)'),
-            
-            // Absolute reminder fields
-            due_date: z.string().optional()
-                .describe('Absolute reminder time in ISO format (for absolute type)'),
-            due_string: z.string().optional()
-                .describe('Human readable reminder time (for absolute type)'),
-            due_lang: z.string().optional()
-                .describe('Language code for due_string'),
-            
-            // Location reminder fields
-            location_name: z.string().optional()
-                .describe('Location alias name (for location type)'),
-            location_lat: z.string().optional()
-                .describe('Latitude (for location type)'),
-            location_long: z.string().optional()
-                .describe('Longitude (for location type)'),
-            location_trigger: z.enum(['on_enter', 'on_leave']).optional()
-                .describe('Location trigger (for location type)'),
-            location_radius: z.number().int().optional()
-                .describe('Location radius in meters (for location type)'),
-            
-            // Advanced options
-            notify_uid: z.string().optional()
-                .describe('User ID to notify (defaults to current user)'),
-        }))
+        items: z.array(
+            z.object({
+                task_id: z.string().describe('ID of the task to add reminder to'),
+                type: z.enum(['relative', 'absolute', 'location']).describe('Reminder type'),
+
+                // Relative reminder fields
+                minute_offset: z
+                    .number()
+                    .int()
+                    .optional()
+                    .describe('Minutes before task due time (for relative type)'),
+
+                // Absolute reminder fields
+                due_date: z
+                    .string()
+                    .optional()
+                    .describe('Absolute reminder time in ISO format (for absolute type)'),
+                due_string: z
+                    .string()
+                    .optional()
+                    .describe('Human readable reminder time (for absolute type)'),
+                due_lang: z.string().optional().describe('Language code for due_string'),
+
+                // Location reminder fields
+                location_name: z
+                    .string()
+                    .optional()
+                    .describe('Location alias name (for location type)'),
+                location_lat: z.string().optional().describe('Latitude (for location type)'),
+                location_long: z.string().optional().describe('Longitude (for location type)'),
+                location_trigger: z
+                    .enum(['on_enter', 'on_leave'])
+                    .optional()
+                    .describe('Location trigger (for location type)'),
+                location_radius: z
+                    .number()
+                    .int()
+                    .optional()
+                    .describe('Location radius in meters (for location type)'),
+
+                // Advanced options
+                notify_uid: z
+                    .string()
+                    .optional()
+                    .describe('User ID to notify (defaults to current user)'),
+            })
+        ),
     },
-    async (args) => {
+    async args => {
         const results = [];
         const commands = [];
 
@@ -129,16 +155,20 @@ createHandler(
                         } else if (item.due_string) {
                             reminderArgs.due = {
                                 string: item.due_string,
-                                lang: item.due_lang || 'en'
+                                lang: item.due_lang || 'en',
                             };
                         } else {
-                            throw new Error('Either due_date or due_string is required for absolute reminders');
+                            throw new Error(
+                                'Either due_date or due_string is required for absolute reminders'
+                            );
                         }
                         break;
 
                     case 'location':
                         if (!item.location_lat || !item.location_long) {
-                            throw new Error('location_lat and location_long are required for location reminders');
+                            throw new Error(
+                                'location_lat and location_long are required for location reminders'
+                            );
                         }
                         reminderArgs.name = item.location_name || 'Location Reminder';
                         reminderArgs.loc_lat = item.location_lat;
@@ -154,7 +184,7 @@ createHandler(
                     type: 'reminder_add',
                     temp_id: uuidv4(),
                     uuid: uuidv4(),
-                    args: reminderArgs
+                    args: reminderArgs,
                 };
 
                 commands.push(command);
@@ -162,14 +192,13 @@ createHandler(
                     success: true,
                     task_id: item.task_id,
                     reminder_type: item.type,
-                    command_prepared: true
+                    command_prepared: true,
                 });
-
             } catch (error) {
                 results.push({
                     success: false,
                     task_id: item.task_id,
-                    error: error instanceof Error ? error.message : String(error)
+                    error: error instanceof Error ? error.message : String(error),
                 });
             }
         }
@@ -180,7 +209,9 @@ createHandler(
             try {
                 syncResult = await todoistApi.sync(commands);
             } catch (error) {
-                throw new Error(`Failed to create reminders: ${error instanceof Error ? error.message : String(error)}`);
+                throw new Error(
+                    `Failed to create reminders: ${error instanceof Error ? error.message : String(error)}`
+                );
             }
         }
 
@@ -190,7 +221,7 @@ createHandler(
             successful: results.filter(r => r.success).length,
             failed: results.filter(r => !r.success).length,
             commands_sent: commands.length,
-            sync_result: syncResult
+            sync_result: syncResult,
         };
     }
 );
@@ -202,32 +233,36 @@ createHandler(
     'update_reminders',
     'Update existing reminders in Todoist',
     {
-        items: z.array(z.object({
-            reminder_id: z.string().describe('ID of the reminder to update'),
-            type: z.enum(['relative', 'absolute', 'location']).optional()
-                .describe('New reminder type'),
-            
-            // Fields that can be updated (same as create)
-            minute_offset: z.number().int().optional(),
-            due_date: z.string().optional(),
-            due_string: z.string().optional(),
-            due_lang: z.string().optional(),
-            location_name: z.string().optional(),
-            location_lat: z.string().optional(),
-            location_long: z.string().optional(),
-            location_trigger: z.enum(['on_enter', 'on_leave']).optional(),
-            location_radius: z.number().int().optional(),
-            notify_uid: z.string().optional(),
-        }))
+        items: z.array(
+            z.object({
+                reminder_id: z.string().describe('ID of the reminder to update'),
+                type: z
+                    .enum(['relative', 'absolute', 'location'])
+                    .optional()
+                    .describe('New reminder type'),
+
+                // Fields that can be updated (same as create)
+                minute_offset: z.number().int().optional(),
+                due_date: z.string().optional(),
+                due_string: z.string().optional(),
+                due_lang: z.string().optional(),
+                location_name: z.string().optional(),
+                location_lat: z.string().optional(),
+                location_long: z.string().optional(),
+                location_trigger: z.enum(['on_enter', 'on_leave']).optional(),
+                location_radius: z.number().int().optional(),
+                notify_uid: z.string().optional(),
+            })
+        ),
     },
-    async (args) => {
+    async args => {
         const results = [];
         const commands = [];
 
         for (const item of args.items) {
             try {
                 const updateArgs: any = {
-                    id: item.reminder_id
+                    id: item.reminder_id,
                 };
 
                 // Add fields to update
@@ -245,7 +280,7 @@ createHandler(
                     } else if (item.due_string) {
                         updateArgs.due = {
                             string: item.due_string,
-                            lang: item.due_lang || 'en'
+                            lang: item.due_lang || 'en',
                         };
                     }
                 }
@@ -255,27 +290,27 @@ createHandler(
                     if (item.location_lat) updateArgs.loc_lat = item.location_lat;
                     if (item.location_long) updateArgs.loc_long = item.location_long;
                     if (item.location_trigger) updateArgs.loc_trigger = item.location_trigger;
-                    if (item.location_radius !== undefined) updateArgs.radius = item.location_radius;
+                    if (item.location_radius !== undefined)
+                        updateArgs.radius = item.location_radius;
                 }
 
                 const command = {
                     type: 'reminder_update',
                     uuid: uuidv4(),
-                    args: updateArgs
+                    args: updateArgs,
                 };
 
                 commands.push(command);
                 results.push({
                     success: true,
                     reminder_id: item.reminder_id,
-                    command_prepared: true
+                    command_prepared: true,
                 });
-
             } catch (error) {
                 results.push({
                     success: false,
                     reminder_id: item.reminder_id,
-                    error: error instanceof Error ? error.message : String(error)
+                    error: error instanceof Error ? error.message : String(error),
                 });
             }
         }
@@ -286,7 +321,9 @@ createHandler(
             try {
                 syncResult = await todoistApi.sync(commands);
             } catch (error) {
-                throw new Error(`Failed to update reminders: ${error instanceof Error ? error.message : String(error)}`);
+                throw new Error(
+                    `Failed to update reminders: ${error instanceof Error ? error.message : String(error)}`
+                );
             }
         }
 
@@ -296,7 +333,7 @@ createHandler(
             successful: results.filter(r => r.success).length,
             failed: results.filter(r => !r.success).length,
             commands_sent: commands.length,
-            sync_result: syncResult
+            sync_result: syncResult,
         };
     }
 );
@@ -310,23 +347,25 @@ createHandler(
     {
         reminder_ids: z.array(z.string()).describe('Array of reminder IDs to delete'),
     },
-    async (args) => {
+    async args => {
         const commands = args.reminder_ids.map(id => ({
             type: 'reminder_delete',
             uuid: uuidv4(),
-            args: { id }
+            args: { id },
         }));
 
         try {
             const syncResult = await todoistApi.sync(commands);
-            
+
             return {
                 deleted_count: args.reminder_ids.length,
                 reminder_ids: args.reminder_ids,
-                sync_result: syncResult
+                sync_result: syncResult,
             };
         } catch (error) {
-            throw new Error(`Failed to delete reminders: ${error instanceof Error ? error.message : String(error)}`);
+            throw new Error(
+                `Failed to delete reminders: ${error instanceof Error ? error.message : String(error)}`
+            );
         }
     }
 );

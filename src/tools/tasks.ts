@@ -147,8 +147,11 @@ createApiHandler({
         }
 
         try {
-            // Get reminders via Sync API
-            const syncData = await todoistApi.sync([]);
+            // Get reminders via Sync API with proper resource types
+            const syncData = await todoistApi.sync([], {
+                resource_types: ['reminders'],
+                sync_token: '*',
+            });
             const reminders = syncData.reminders || [];
 
             // Add reminder information to each task
@@ -282,7 +285,10 @@ createHandler(
         let reminders: any[] = [];
         if (args.include_reminders) {
             try {
-                const syncData = await todoistApi.sync([]);
+                const syncData = await todoistApi.sync([], {
+                    resource_types: ['reminders'],
+                    sync_token: '*',
+                });
                 reminders = syncData.reminders || [];
             } catch (error) {
                 console.warn('Failed to fetch reminders:', error);

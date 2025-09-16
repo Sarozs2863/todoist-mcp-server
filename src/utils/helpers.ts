@@ -8,7 +8,7 @@ export function log(...args: unknown[]) {
 }
 
 export const config = {
-    API_KEY: process.env.API_KEY ?? '',
+    API_KEY: process.env.TODOIST_API_KEY ?? process.env.API_KEY ?? '',
 };
 
 export { version } from './version.js';
