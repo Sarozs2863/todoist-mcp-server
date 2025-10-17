@@ -36,12 +36,12 @@
     "author": "Sarozs2863",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Sarozs2863/todoist-mcp-server.git"
+        "url": "git+https://github.com/Sarozs2863/todoist-mcp-with-reminder.git"
     },
     "bugs": {
-        "url": "https://github.com/Sarozs2863/todoist-mcp-server/issues"
+        "url": "https://github.com/Sarozs2863/todoist-mcp-with-reminder/issues"
     },
-    "homepage": "https://github.com/Sarozs2863/todoist-mcp-server#readme",
+    "homepage": "https://github.com/Sarozs2863/todoist-mcp-with-reminder#readme",
     "license": "MIT",
     "dependencies": {
         "@modelcontextprotocol/sdk": "^1.1.1",
