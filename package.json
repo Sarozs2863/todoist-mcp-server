@@ -1,11 +1,11 @@
 {
-    "name": "todoist-mcp",
-    "version": "1.2.4",
-    "description": "Todoist MCP Server",
+    "name": "todoist-mcp-with-reminder",
+    "version": "1.0.0",
+    "description": "Todoist MCP Server with Reminder support",
     "type": "module",
     "main": "dist/index.js",
     "bin": {
-        "todoist-mcp": "dist/index.js"
+        "todoist-mcp-with-reminder": "dist/index.js"
     },
     "files": [
         "dist"
@@ -29,17 +29,19 @@
     "keywords": [
         "mcp",
         "model-context-protocol",
-        "todoist"
+        "todoist",
+        "reminder",
+        "task-management"
     ],
-    "author": "stanislavlysenko0912",
+    "author": "Sarozs2863",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/stanislavlysenko0912/todoist-mcp-server.git"
+        "url": "git+https://github.com/Sarozs2863/todoist-mcp-server.git"
     },
     "bugs": {
-        "url": "https://github.com/stanislavlysenko0912/todoist-mcp-server/issues"
+        "url": "https://github.com/Sarozs2863/todoist-mcp-server/issues"
     },
-    "homepage": "https://github.com/stanislavlysenko0912/todoist-mcp-server#readme",
+    "homepage": "https://github.com/Sarozs2863/todoist-mcp-server#readme",
     "license": "MIT",
     "dependencies": {
         "@modelcontextprotocol/sdk": "^1.1.1",

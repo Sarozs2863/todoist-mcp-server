@@ -6,7 +6,7 @@ export const todoistApi = new TodoistClient(config.API_KEY);
 
 export const server = new McpServer(
     {
-        name: 'todoist-mcp',
+        name: 'todoist-mcp-with-reminder',
         version,
     },
     {

@@ -1,19 +1,31 @@
 <div align="center">
     <img src="https://img.icons8.com/color/200/todoist.png" width="120"/>
-    <h1>Todoist MCP Server</h1>
-    <p>A Model Context Protocol (MCP) server implementation that integrates Claude and other AI assistants with Todoist, enabling natural language task management.</p>
+    <h1>Todoist MCP Server with Reminder</h1>
+    <p>A Model Context Protocol (MCP) server implementation that integrates Claude and other AI assistants with Todoist, enabling natural language task management with full Reminder support.</p>
     <div>
         <img src="https://img.shields.io/badge/claude-mcp-blue" alt="MCP Server">
         <img src="https://img.shields.io/badge/todoist-mcp-orange" alt="Todoist Integration">
-        <a href="https://www.npmjs.com/package/todoist-mcp" target="_blank">
-            <img src="https://img.shields.io/npm/v/todoist-mcp.svg" alt="npm version">
+        <a href="https://www.npmjs.com/package/todoist-mcp-with-reminder" target="_blank">
+            <img src="https://img.shields.io/npm/v/todoist-mcp-with-reminder.svg" alt="npm version">
         </a>
     </div>
 </div>
 
+## About This Project
+
+This is an enhanced fork of [todoist-mcp-server](https://github.com/stanislavlysenko0912/todoist-mcp-server) by Stanislav Lysenko, with added **full Reminder support**.
+
+### What's New
+
+- ✅ **Complete Reminder Integration**: Support for all three reminder types (relative, absolute, location)
+- ✅ **Seamless Task Integration**: Create tasks with reminders in one operation
+- ✅ **Full CRUD Operations**: Create, read, update, and delete reminders
+- ✅ **Backward Compatible**: All original features remain unchanged
+
 ## Features
 
 - **Complete Todoist API Integration**: Access to the full Todoist REST API v2, and support for the Todoist Sync API through natural language
+- **Reminder Support**: Full support for relative, absolute, and location-based reminders
 - **Batch Processing**: Client can process multiple tasks in a single request
 - **Search by name**: AI can search for tasks, projects, and labels by name instead of ID
 - **Tasks**: Create, update, close, reopen, move, and delete tasks using conversational language
@@ -41,7 +53,7 @@ Add to your `claude_desktop_config.json`:
     "mcpServers": {
         "todoist": {
             "command": "npx",
-            "args": ["-y", "todoist-mcp"],
+            "args": ["-y", "todoist-mcp-with-reminder"],
             "env": {
                 "API_KEY": "your_todoist_api_token_here"
             }
@@ -121,6 +133,19 @@ Ask your AI assistant (like Claude) questions such as:
 "Create a label for 'Urgent' tasks with a red color"
 "What projects do I have in my Todoist?"
 "Mark my dentist appointment task as complete"
+"Remind me 30 minutes before my meeting tomorrow"
+"Set a location reminder when I arrive at the office"
+```
+
+## Reminder Feature
+
+For detailed information about the Reminder feature, see [REMINDER_INTEGRATION.md](./REMINDER_INTEGRATION.md).
+
+Quick examples:
+```
+"Create a task 'Buy groceries' with a reminder 1 hour before"
+"Add a reminder to my dentist appointment 30 minutes before"
+"Set a location reminder when I arrive at the office"
 ```
 
 ## Development
@@ -132,6 +157,14 @@ npm install
 # Build the project and run inspector
 npm run build && npx @modelcontextprotocol/inspector -e API_KEY=YOUR_API_KEY_HERE node dist/index.js
 ```
+
+## Acknowledgments
+
+This project is based on [todoist-mcp-server](https://github.com/stanislavlysenko0912/todoist-mcp-server) by Stanislav Lysenko. The Reminder feature enhancement was added by Sarozs2863.
+
+## License
+
+MIT License - see [LICENSE.md](./LICENSE.md) for details.
 
 ## License
 
